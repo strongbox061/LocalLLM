@@ -111,6 +111,9 @@ llm_server_args() {
     [[ -n "$N_CPU_MOE" ]] && LLM_ARGS+=(--n-cpu-moe "$N_CPU_MOE")
     LLM_ARGS+=(--fit off -fa on -ctk q8_0 -ctv q8_0 --ctx-checkpoints 32 --cache-ram "$CACHE_RAM_MIB"
         -b 2048 -ub 1024 -t "$THREADS" --load-mode none -n "$MAX_TOKENS" "${SAMPLING[@]}")
+    # Lossless n-gram speculation: ~2.8x decode when the reply repeats the context (file edits, rewrites).
+    # Keep drafts short: the default 48-64 token drafts run out of VRAM on 8 GB at 128K context and crash.
+    LLM_ARGS+=(--spec-type ngram-mod --spec-ngram-mod-n-min 8 --spec-ngram-mod-n-max 16)
     if [[ "$REASONING" != none && -n "$REASONING_BUDGET" ]]; then
         LLM_ARGS+=(--reasoning-budget "$REASONING_BUDGET"
             --reasoning-budget-message "I've thought enough. I'll give my answer now.")
