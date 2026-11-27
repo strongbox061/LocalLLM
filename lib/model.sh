@@ -110,7 +110,7 @@ llm_server_args() {
     LLM_ARGS+=(-c "$((CTX_PER_SLOT * SLOTS))" --parallel "$SLOTS" -ngl 99)
     [[ -n "$N_CPU_MOE" ]] && LLM_ARGS+=(--n-cpu-moe "$N_CPU_MOE")
     LLM_ARGS+=(--fit off -fa on -ctk q8_0 -ctv q8_0 --ctx-checkpoints 32 --cache-ram "$CACHE_RAM_MIB"
-        -b 2048 -ub 512 -t "$THREADS" --load-mode none -n "$MAX_TOKENS" "${SAMPLING[@]}")
+        -b 2048 -ub 1024 -t "$THREADS" --load-mode none -n "$MAX_TOKENS" "${SAMPLING[@]}")
     if [[ "$REASONING" != none && -n "$REASONING_BUDGET" ]]; then
         LLM_ARGS+=(--reasoning-budget "$REASONING_BUDGET"
             --reasoning-budget-message "I've thought enough. I'll give my answer now.")
